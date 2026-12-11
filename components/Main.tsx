@@ -76,13 +76,13 @@ const CONTACT_LINKS = [
   {
     label: "Devpost",
     subtitle: "My Hackathon projects",
-    href: "https://www.linkedin.com/in/fedo-fauzan-sya-bani-57769a394/",
+    href: "https://devpost.com/indukfedo?ref_content=user-portfolio&ref_feature=portfolio&ref_medium=global-nav&_gl=1*usm3q2*_gcl_au*MTU5NTY1ODAwMC4xNzk2OTY5ODk3*_ga*NDcwNTU3OTk2LjE3OTUyNjA2MzU.*_ga_0YHJK3Y10M*czE3OTY5Njk5MjckbzckZzEkdDE3OTY5NzA0MTUkajQwJGwwJGgw",
     icon: "devpost",
   },
   {
     label: "LinkedIn",
     subtitle: "Connect professionally",
-    href: "https://www.linkedin.com/",
+    href: "https://www.linkedin.com/in/fedo-fauzan-sya-bani-57769a394/",
     icon: "linkedin",
   },
 ] as const;
