@@ -5,6 +5,7 @@ import AeroShards from "@/components/AeroShards";
 import FlipCard from "@/components/FlipCard";
 import GhostFibers from "./GhostFibers";
 import PatternWaves from "@/components/PatternWaves";
+import TechText from "@/components/TechText";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -20,7 +21,7 @@ import React, {
   useEffect,
 } from "react";
 import { kronaOne, jersey10, outfit } from "../app/fonts";
-import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, Menu, X } from "lucide-react";
 import {
   IconBrandGithub,
   IconBrandLinkedin,
@@ -64,6 +65,13 @@ const EXPERIENCE_ITEMS = [
   },
 ];
 
+const NAV_LINKS = [
+  { id: "academic", label: "Academic" },
+  { id: "projects", label: "Projects" },
+  { id: "hackathons", label: "Hackathons" },
+  { id: "contact", label: "Contact" },
+] as const;
+
 const CONTACT_EMAIL = "indukfedo@gmail.com";
 
 const CONTACT_LINKS = [
@@ -104,6 +112,17 @@ function Main() {
   const [dragging, setDragging] = useState(false);
   const [activeExpIndex, setActiveExpIndex] = useState(0);
   const [copiedContact, setCopiedContact] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  // Track small screens (< 640px) for components sized via JS props
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsSmallScreen(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const [isContactVisible, setIsContactVisible] = useState(false);
 
   const handleCopyContact = async () => {
@@ -189,6 +208,7 @@ function Main() {
       } else if (currentScrollY > lastScrollY.current) {
         // Scroll ke bawah
         setShowNavbar(false);
+        setMobileNavOpen(false);
       } else {
         // Scroll ke atas
         setShowNavbar(true);
@@ -443,6 +463,7 @@ function Main() {
     targetId: string,
   ) => {
     e.preventDefault();
+    setMobileNavOpen(false);
     const target = document.getElementById(targetId);
     if (!target) return;
 
@@ -646,7 +667,7 @@ function Main() {
       <section>
         {/* NAVBAR */}
         <nav
-          className={`fixed top-[30px] inset-x-0 z-[999] flex items-center justify-between px-7 py-6 text-2xl ${jersey10.className} bg-[rgba(255,255,255,0.2)] rounded-[40px] mx-[50px] transition-transform duration-300 ease-in-out ${
+          className={`fixed top-3 md:top-[30px] inset-x-0 z-[999] flex items-center justify-between px-4 py-3 text-lg md:px-7 md:py-6 md:text-2xl ${jersey10.className} bg-[rgba(255,255,255,0.2)] rounded-[24px] md:rounded-[40px] mx-3 md:mx-[50px] transition-transform duration-300 ease-in-out ${
             showNavbar ? "translate-y-0" : "-translate-y-[200%]"
           }`}
         >
@@ -656,55 +677,64 @@ function Main() {
               alt="Logo"
               width={420}
               height={420}
-              className="mr-2 w-20 h-auto shrink-0"
+              className="mr-2 w-12 md:w-20 h-auto shrink-0"
             />
 
-            <p className="text-yellow-400 font-bold text-2xl mix-blend-mode: difference">
+            <p className="text-yellow-400 font-bold text-lg md:text-2xl mix-blend-mode: difference">
               Fedo<span className="text-yellow-500">Fauzan</span>
             </p>
           </div>
 
-          <ul className="flex space-x-4 gap-8">
-            <li>
-              <a
-                href="#academic"
-                onClick={(e) => handleNavScroll(e, "academic")}
-                className="cursor-target text-yellow-400 hover:text-yellow-200"
-              >
-                Academic
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="#projects"
-                onClick={(e) => handleNavScroll(e, "projects")}
-                className="cursor-target text-yellow-400 hover:text-yellow-200"
-              >
-                Projects
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="#hackathons"
-                onClick={(e) => handleNavScroll(e, "hackathons")}
-                className="cursor-target text-yellow-400 hover:text-yellow-200"
-              >
-                Hackathons
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="#contact"
-                onClick={(e) => handleNavScroll(e, "contact")}
-                className="cursor-target text-yellow-400 hover:text-yellow-200"
-              >
-                Contact
-              </a>
-            </li>
+          {/* DESKTOP LINKS (lg+) */}
+          <ul className="hidden lg:flex space-x-4 gap-8">
+            {NAV_LINKS.map((link) => (
+              <li key={link.id}>
+                <a
+                  href={`#${link.id}`}
+                  onClick={(e) => handleNavScroll(e, link.id)}
+                  className="cursor-target text-yellow-400 hover:text-yellow-200"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
           </ul>
+
+          {/* MOBILE / TABLET MENU TOGGLE (< lg) */}
+          <button
+            type="button"
+            aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-nav-menu"
+            onClick={() => setMobileNavOpen((open) => !open)}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-yellow-400 transition-colors hover:text-yellow-200 lg:hidden"
+          >
+            {mobileNavOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
+          </button>
+
+          {/* MOBILE / TABLET DROPDOWN (< lg) */}
+          {mobileNavOpen && (
+            <ul
+              id="mobile-nav-menu"
+              className="absolute inset-x-0 top-full mt-2 flex flex-col gap-1 rounded-[24px] border border-white/15 bg-[#0d0818]/90 p-3 backdrop-blur-xl lg:hidden"
+            >
+              {NAV_LINKS.map((link) => (
+                <li key={`m-${link.id}`}>
+                  <a
+                    href={`#${link.id}`}
+                    onClick={(e) => handleNavScroll(e, link.id)}
+                    className="block rounded-2xl px-4 py-3 text-xl text-yellow-400 transition-colors hover:bg-white/[0.06] hover:text-yellow-200"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </nav>
       </section>
 
@@ -739,7 +769,7 @@ function Main() {
                     {TEXT_CAROUSEL_ROW_1.map((item, idx) => (
                       <span
                         key={`r1-a-${idx}`}
-                        className={`${kronaOne.className} whitespace-nowrap text-5xl font-bold uppercase tracking-wider text-black md:text-7xl`}
+                        className={`${kronaOne.className} whitespace-nowrap text-3xl font-bold uppercase tracking-wider text-black sm:text-5xl md:text-7xl`}
                       >
                         {item}
                       </span>
@@ -752,7 +782,7 @@ function Main() {
                     {TEXT_CAROUSEL_ROW_1.map((item, idx) => (
                       <span
                         key={`r1-b-${idx}`}
-                        className={`${kronaOne.className} whitespace-nowrap text-5xl font-bold uppercase tracking-wider text-black md:text-7xl`}
+                        className={`${kronaOne.className} whitespace-nowrap text-3xl font-bold uppercase tracking-wider text-black sm:text-5xl md:text-7xl`}
                       >
                         {item}
                       </span>
@@ -768,7 +798,7 @@ function Main() {
                     {TEXT_CAROUSEL_ROW_2.map((item, idx) => (
                       <span
                         key={`r2-a-${idx}`}
-                        className={`${kronaOne.className} whitespace-nowrap text-5xl font-bold uppercase tracking-wider text-white [-webkit-text-stroke:1.5px_#000000] md:text-7xl`}
+                        className={`${kronaOne.className} whitespace-nowrap text-3xl font-bold uppercase tracking-wider text-white [-webkit-text-stroke:1px_#000000] sm:text-5xl sm:[-webkit-text-stroke:1.5px_#000000] md:text-7xl`}
                       >
                         {item}
                       </span>
@@ -781,7 +811,7 @@ function Main() {
                     {TEXT_CAROUSEL_ROW_2.map((item, idx) => (
                       <span
                         key={`r2-b-${idx}`}
-                        className={`${kronaOne.className} whitespace-nowrap text-5xl font-bold uppercase tracking-wider text-white [-webkit-text-stroke:1.5px_#000000] md:text-7xl`}
+                        className={`${kronaOne.className} whitespace-nowrap text-3xl font-bold uppercase tracking-wider text-white [-webkit-text-stroke:1px_#000000] sm:text-5xl sm:[-webkit-text-stroke:1.5px_#000000] md:text-7xl`}
                       >
                         {item}
                       </span>
@@ -792,7 +822,7 @@ function Main() {
             </div>
             <div
               ref={heroRef}
-              className="hero-frame relative z-10 flex min-h-[100vh] w-full items-end justify-center overflow-hidden px-30"
+              className="hero-frame relative z-10 flex min-h-[100vh] w-full items-end justify-center overflow-hidden px-4 md:px-30"
             >
               <div className="pointer-events-none absolute inset-0 z-0">
                 <PatternWaves
@@ -803,7 +833,7 @@ function Main() {
                 />
               </div>
               <Text3DFlip
-                className="absolute z-10 bg-transparent p-[20px] text-9xl font-bold text-white md:text-9xl lg:text-9xl mt-[20%] md:mt-[10%] lg:mt-[5%] rounded-[30px]"
+                className="absolute z-10 bg-transparent p-[20px] text-5xl font-bold text-white justify-center sm:text-7xl md:text-8xl lg:justify-start lg:text-9xl mt-[20%] md:mt-[10%] lg:mt-[5%] rounded-[30px]"
                 textClassName="bg-transparent text-yellow-400"
                 flipTextClassName="bg-transparent text-yellow-400"
                 rotateDirection="top"
@@ -822,7 +852,7 @@ function Main() {
       <section
         ref={experienceSectionRef}
         id="academic"
-        className={`relative w-full overflow-x-clip bg-[#0b0614] py-28 md:py-36 ${outfit.className}`}
+        className={`relative w-full overflow-x-clip bg-[#0b0614] py-16 sm:py-24 md:py-36 ${outfit.className}`}
       >
         {/* Subtle architectural dot matrix */}
         <div
@@ -830,7 +860,7 @@ function Main() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] opacity-60"
         />
 
-        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-16 px-6 md:px-12 lg:flex-row lg:items-start lg:gap-14 lg:px-16">
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-10 px-4 sm:gap-14 sm:px-6 md:px-12 lg:flex-row lg:items-start lg:gap-14 lg:px-16">
           {/* LEFT STICKY SCROLL HUD */}
           <div className="w-full lg:sticky lg:top-32 lg:w-[38%]">
             <h2
@@ -928,7 +958,7 @@ function Main() {
                     ref={(el) => {
                       experienceCards.current[index] = el;
                     }}
-                    className="exp-scroll-card relative pl-14 md:pl-24"
+                    className="exp-scroll-card relative pl-11 sm:pl-14 md:pl-24"
                   >
                     {/* Timeline Spine Node Marker */}
                     <div
@@ -949,14 +979,14 @@ function Main() {
                     {/* Horizontal Connector Beam from Spine to Card */}
                     <div
                       aria-hidden="true"
-                      className={`pointer-events-none absolute left-5 top-10 h-[2px] w-9 -translate-y-1/2 transition-colors duration-300 md:left-8 md:w-16 ${
+                      className={`pointer-events-none absolute left-5 top-10 h-[2px] w-6 -translate-y-1/2 transition-colors duration-300 sm:w-9 md:left-8 md:w-16 ${
                         isReached ? "bg-yellow-400" : "bg-white/10"
                       }`}
                     />
 
                     {/* Milestone Card */}
                     <article
-                      className={`cursor-target group relative overflow-hidden rounded-[28px] border p-7 backdrop-blur-md transition-all duration-300 md:p-9 ${staggerClass} ${
+                      className={`cursor-target group relative overflow-hidden rounded-[22px] border p-5 backdrop-blur-md transition-all duration-300 sm:rounded-[28px] sm:p-7 md:p-9 ${staggerClass} ${
                         isActive
                           ? "border-[#e3f465]/70 bg-gradient-to-br from-[#26143d]/90 via-[#160b26]/95 to-[#0e0718]/95"
                           : "border-white/12 bg-white/[0.035] hover:border-[#e3f465]/40 hover:bg-white/[0.06]"
@@ -965,7 +995,7 @@ function Main() {
                       {/* Giant Decorative Step Watermark */}
                       <span
                         aria-hidden="true"
-                        className={`${jersey10.className} pointer-events-none absolute right-6 top-3 select-none text-7xl leading-none transition-colors duration-300 md:text-7xl ${
+                        className={`${jersey10.className} pointer-events-none absolute right-5 top-3 select-none text-5xl leading-none transition-colors duration-300 sm:right-6 sm:text-7xl md:text-7xl ${
                           isActive
                             ? "text-[#e3f465]/20"
                             : "text-white/[0.06] group-hover:text-white/10"
@@ -974,13 +1004,13 @@ function Main() {
                         0{index + 1}
                       </span>
 
-                      <div className="relative z-10 flex flex-col gap-3 pr-12">
-                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#e3f465] md:text-base">
+                      <div className="relative z-10 flex flex-col gap-2.5 pr-8 sm:gap-3 sm:pr-12">
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e3f465] sm:text-sm md:text-base">
                           {item.institution}
                         </p>
 
                         <h3
-                          className={`${kronaOne.className} text-lg leading-snug text-white md:text-2xl`}
+                          className={`${kronaOne.className} text-base leading-snug text-white sm:text-lg md:text-2xl`}
                         >
                           {item.description}
                         </h3>
@@ -1013,11 +1043,11 @@ function Main() {
             items={techItems}
             preset="panorama"
             intro="rise"
-            cardWidth={220}
+            cardWidth={isSmallScreen ? 150 : 220}
             aspectRatio={1}
             speed={14}
             captions={true}
-            gap={25}
+            gap={isSmallScreen ? 16 : 25}
             autoplay="drift"
             direction="left"
             momentum={0.6}
@@ -1035,7 +1065,7 @@ function Main() {
         <div
           ref={contactRef}
           id="contact"
-          className={`contact-me relative flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full items-center justify-center overflow-hidden bg-rgba[255,255,255,0] px-6 py-12 md:px-12 ${outfit.className}`}
+          className={`contact-me relative flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full items-center justify-center overflow-hidden bg-rgba[255,255,255,0] px-4 py-6 sm:px-6 md:px-12 md:py-12 ${outfit.className}`}
         >
           {/* AEROSHARDS BACKGROUND */}
           <div className="pointer-events-none absolute inset-0 z-0 h-full w-full">
@@ -1072,10 +1102,10 @@ function Main() {
 
           {/* CONTACT PANEL */}
           <div
-            className={`contact-panel relative z-10 w-full max-w-3xl rounded-[32px] border border-white/15 bg-[#0d0818]/65 p-8 backdrop-blur-xl transition-all duration-700 ease-out md:p-12 ${
+            className={`contact-panel relative z-10 max-h-full w-full max-w-3xl overflow-y-auto rounded-[24px] border border-white/15 bg-[#000000]/65 p-5 transition-all duration-700 ease-out sm:rounded-[32px] sm:p-8 md:p-12 ${
               isContactVisible
-                ? "translate-y-0 scale-100 opacity-100"
-                : "translate-y-12 scale-95 opacity-0"
+                ? "translate-x-0 scale-100 opacity-100"
+                : "translate-x-22 scale-85 opacity-0"
             }`}
           >
             <div className="flex flex-col gap-3">
@@ -1085,7 +1115,7 @@ function Main() {
                 LET&apos;S CONNECT
               </span>
               <h2
-                className={`${kronaOne.className} text-3xl leading-tight text-white md:text-5xl`}
+                className={`${kronaOne.className} text-2xl leading-tight text-white sm:text-3xl md:text-5xl`}
               >
                 Contact Me
               </h2>
@@ -1096,7 +1126,7 @@ function Main() {
             </div>
 
             {/* COPY INFO BAR */}
-            <div className="mt-8">
+            <div className="mt-5 sm:mt-8">
               <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/50">
                 Copy Info
               </p>
@@ -1131,21 +1161,21 @@ function Main() {
             </div>
 
             {/* GO TO LINKS */}
-            <div className="mt-8">
+            <div className="mt-5 sm:mt-8">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/50">
                 Go To
               </p>
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
                 {CONTACT_LINKS.map((link) => (
                   <a
                     key={link.label}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="cursor-target group flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.04] p-4 transition-all duration-200 hover:border-yellow-400/70 hover:bg-white/[0.09]"
+                    className="cursor-target group flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.04] p-3 transition-all duration-200 hover:border-yellow-400/70 hover:bg-white/[0.09] sm:p-4"
                   >
                     <div className="flex items-center gap-3.5">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-white transition-colors group-hover:border-yellow-400/50 group-hover:text-yellow-400">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-white transition-colors group-hover:border-yellow-400/50 group-hover:text-yellow-400 sm:h-11 sm:w-11">
                         {link.icon === "github" && (
                           <IconBrandGithub className="h-6 w-6" />
                         )}
@@ -1174,160 +1204,153 @@ function Main() {
         </div>
         {/* TECH STACK */}
         <div className="tech-stack-container transitioned transition-up stacks p-[10%]">
-          <h1
-            className={`${kronaOne.className} bg-[rgba(255,255,255,0.2)] mt-[7%] text-center text-4xl text-yellow-400 p-[20px] border border-white rounded-[30px]`}
-          >
-            Stack
-          </h1>
+          <div className="mx-auto mt-[7%] h-[110px] w-[80%] sm:h-[150px] sm:w-[55%] md:h-[190px] md:w-[40%] lg:h-[220px] lg:w-[30%]">
+            <TechText
+              text="Stack"
+              fontFamily={kronaOne.style.fontFamily}
+              fontSize={isSmallScreen ? 72 : 130}
+              color="#cbfa5e"
+              accentColor="#000000"
+              align="center"
+            />
+          </div>
 
           <div className="tech-stack-row-one">
             {/* GROUP 1 */}
             <div className="tech-stack-group">
               {/* Kotlin */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-gray rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/kotlin-logoreal.png"
                   alt="Kotlin"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Kotlin</h2>
               </div>
 
               {/* HTML */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/html-logo.png"
                   alt="HTML"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">HTML</h2>
               </div>
 
               {/* CSS */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/css-logo.png"
                   alt="CSS"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">CSS</h2>
               </div>
 
               {/* JavaScript */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/javascript-logo.png"
                   alt="JavaScript"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">JavaScript</h2>
               </div>
 
               {/* Python */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/python-logo.png"
                   alt="Python"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Python</h2>
               </div>
 
               {/* React */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/react-logo.png"
                   alt="React"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">React</h2>
               </div>
             </div>
 
             {/* GROUP 2 — DUPLICATE */}
             <div className="tech-stack-group" aria-hidden="true">
               {/* Kotlin */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/kotlin-logoreal.png"
                   alt="Kotlin"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Kotlin</h2>
               </div>
 
               {/* HTML */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/html-logo.png"
                   alt="HTML"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">HTML</h2>
               </div>
 
               {/* CSS */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/css-logo.png"
                   alt="CSS"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">CSS</h2>
               </div>
 
               {/* JavaScript */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/javascript-logo.png"
                   alt="JavaScript"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">JavaScript</h2>
               </div>
 
               {/* Python */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/python-logo.png"
                   alt="Python"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Python</h2>
               </div>
 
               {/* React */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/react-logo.png"
                   alt="React"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">React</h2>
               </div>
             </div>
           </div>
@@ -1336,150 +1359,138 @@ function Main() {
             {/* GROUP 1 */}
             <div className="tech-stack-group">
               {/* Kotlin */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/kotlin-logoreal.png"
                   alt="Kotlin"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Kotlin</h2>
               </div>
 
               {/* HTML */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/html-logo.png"
                   alt="HTML"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">HTML</h2>
               </div>
 
               {/* CSS */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/css-logo.png"
                   alt="CSS"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">CSS</h2>
               </div>
 
               {/* JavaScript */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/javascript-logo.png"
                   alt="JavaScript"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">JavaScript</h2>
               </div>
 
               {/* Python */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/python-logo.png"
                   alt="Python"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Python</h2>
               </div>
 
               {/* React */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/react-logo.png"
                   alt="React"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">React</h2>
               </div>
             </div>
 
             {/* GROUP 2 — DUPLICATE */}
             <div className="tech-stack-group" aria-hidden="true">
               {/* Kotlin */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/kotlin-logoreal.png"
                   alt="Kotlin"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Kotlin</h2>
               </div>
 
               {/* HTML */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/html-logo.png"
                   alt="HTML"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">HTML</h2>
               </div>
 
               {/* CSS */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/css-logo.png"
                   alt="CSS"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">CSS</h2>
               </div>
 
               {/* JavaScript */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/javascript-logo.png"
                   alt="JavaScript"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">JavaScript</h2>
               </div>
 
               {/* Python */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/python-logo.png"
                   alt="Python"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">Python</h2>
               </div>
 
               {/* React */}
-              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-3xl text-white p-[24px] border border-white rounded-[30px]">
+              <div className="group shrink-0 w-fit h-auto bg-[rgba(255,255,255,0.2)] mt-[2%] text-center text-lg text-white p-3 border border-white rounded-[20px] md:text-3xl md:p-[24px] md:rounded-[30px]">
                 <Image
                   src="/react-logo.png"
                   alt="React"
                   width={200}
                   height={400}
-                  className="w-[13vw] h-auto"
+                  className="w-[22vw] h-auto md:w-[13vw]"
                 />
-                <h2 className="mt-[20px]">React</h2>
               </div>
             </div>
           </div>

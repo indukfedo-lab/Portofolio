@@ -49,7 +49,7 @@ export const AnimatedTestimonials = ({
   };
   return (
     <div
-      className={`relative flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full items-center justify-center overflow-hidden bg-black px-[10%] py-[10vh] antialiased ${kronaOne.className}`}
+      className={`relative flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full items-center justify-center overflow-hidden bg-black px-5 py-6 antialiased sm:px-8 sm:py-8 md:px-[10%] md:py-[10vh] ${kronaOne.className}`}
     >
       {/* GRID DISTORTION BACKGROUND */}
       <div className="pointer-events-none absolute inset-0 z-0 h-full w-full">
@@ -64,9 +64,9 @@ export const AnimatedTestimonials = ({
         <div aria-hidden="true" className="absolute inset-0 bg-black/55" />
       </div>
 
-      <div className="relative z-10 grid h-full w-full grid-cols-1 items-center gap-9 md:grid-cols-2 md:gap-15 lg:gap-21">
-        <div className="flex h-full w-full items-center justify-center">
-          <div className="relative h-[37.5vh] w-[75%] md:h-[52.5vh]">
+      <div className="relative z-10 grid h-full w-full grid-cols-1 content-center items-center gap-5 sm:gap-7 md:grid-cols-2 md:gap-15 lg:gap-21">
+        <div className="flex w-full items-center justify-center md:h-full">
+          <div className="relative h-[30vh] w-[80%] max-w-[340px] sm:h-[34vh] sm:max-w-[400px] md:h-[52.5vh] md:w-[75%] md:max-w-none">
             <AnimatePresence>
               {testimonials.map((testimonial, index) => (
                 <motion.div
@@ -112,7 +112,7 @@ export const AnimatedTestimonials = ({
             </AnimatePresence>
           </div>
         </div>
-        <div className="flex h-full flex-col justify-between py-4 md:py-8">
+        <div className="flex flex-col justify-between gap-4 py-1 md:h-full md:gap-0 md:py-8">
           <motion.div
             key={active}
             initial={{
@@ -132,13 +132,13 @@ export const AnimatedTestimonials = ({
               ease: "easeInOut",
             }}
           >
-            <h3 className="cursor-target w-fit text-[27px] font-bold text-white hover:text-yellow-200 :text-4xl lg:text-[45px]">
+            <h3 className="cursor-target w-fit text-xl font-bold text-white hover:text-yellow-200 sm:text-[27px] md:text-4xl lg:text-[45px]">
               {testimonials[active].name}
             </h3>
-            <p className="mt-1.5 text-sm text-white/70 md:text-[15px] lg:text-lg">
+            <p className="mt-1 text-xs text-white/70 sm:mt-1.5 sm:text-sm md:text-[15px] lg:text-lg">
               {testimonials[active].designation}
             </p>
-            <motion.p className="mt-6 text-[15px] leading-relaxed text-white/90 md:mt-7 md:text-lg lg:text-[22.5px]">
+            <motion.p className="mt-3 text-xs leading-relaxed text-white/90 sm:mt-5 sm:text-[15px] md:mt-7 md:text-lg lg:text-[22.5px]">
               {testimonials[active].quote.split(" ").map((word, index) => (
                 <motion.span
                   key={index}
@@ -164,7 +164,7 @@ export const AnimatedTestimonials = ({
               ))}
             </motion.p>
           </motion.div>
-          <div className="flex gap-4 pt-9 md:pt-0">
+          <div className="flex gap-3 pt-2 sm:gap-4 sm:pt-4 md:pt-0">
             <button
               onClick={handlePrev}
               className="cursor-target group/button flex h-[42px] w-[42px] items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800 md:h-12 md:w-12"
