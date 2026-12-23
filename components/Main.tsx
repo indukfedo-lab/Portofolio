@@ -4,7 +4,9 @@ import CircularCarousel from "@/components/CircularCarousel";
 import AeroShards from "@/components/AeroShards";
 import FlipCard from "@/components/FlipCard";
 import GhostFibers from "./GhostFibers";
+import FluxLines from "./FluxLines";
 import PatternWaves from "@/components/PatternWaves";
+import ScrollStack, { ScrollStackItem } from "@/components/ScrollStack";
 import TechText from "@/components/TechText";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -103,14 +105,7 @@ function Main() {
   const [showNavbar, setShowNavbar] = useState(true);
   const lastScrollY = useRef(0);
 
-  const experienceSectionRef = useRef<HTMLElement>(null);
-  const experienceTrackRef = useRef<HTMLDivElement>(null);
-  const experienceSpineRef = useRef<HTMLDivElement>(null);
-  const experienceHudBarRef = useRef<HTMLDivElement>(null);
-  const experienceCards = useRef<(HTMLElement | null)[]>([]);
-
   const [dragging, setDragging] = useState(false);
-  const [activeExpIndex, setActiveExpIndex] = useState(0);
   const [copiedContact, setCopiedContact] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
@@ -145,6 +140,7 @@ function Main() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pinRef = useRef<HTMLElement | null>(null);
   const heroRef = useRef<HTMLDivElement | null>(null);
+  const expertiseRef = useRef<HTMLDivElement | null>(null);
   const testimonialsRef = useRef<HTMLDivElement | null>(null);
   const circularCarouselRef = useRef<HTMLDivElement | null>(null);
   const contactRef = useRef<HTMLDivElement | null>(null);
@@ -249,92 +245,10 @@ function Main() {
     return () => smooth.disconnect();
   }, []);
 
-  // Scroll-driven Experience Timeline progress & active milestone tracking
-  useGSAP(
-    () => {
-      const track = experienceTrackRef.current;
-      const spine = experienceSpineRef.current;
-      const hudBar = experienceHudBarRef.current;
-      const cards = experienceCards.current.filter(Boolean) as HTMLElement[];
-
-      if (!track || cards.length === 0) return;
-
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      if (spine) {
-        gsap.set(spine, { scaleY: prefersReducedMotion ? 1 : 0 });
-      }
-      if (hudBar) {
-        gsap.set(hudBar, { scaleX: prefersReducedMotion ? 1 : 0 });
-      }
-
-      const progressTrigger = ScrollTrigger.create({
-        trigger: track,
-        start: "top 65%",
-        end: "bottom 55%",
-        scrub: prefersReducedMotion ? false : 0.25,
-        onUpdate: (self) => {
-          const p = prefersReducedMotion ? 1 : self.progress;
-          if (spine) {
-            spine.style.transform = `scaleY(${p})`;
-          }
-          if (hudBar) {
-            hudBar.style.transform = `scaleX(${p})`;
-          }
-        },
-      });
-
-      const cardTriggers = cards.map((card, index) =>
-        ScrollTrigger.create({
-          trigger: card,
-          start: "top 62%",
-          end: "bottom 48%",
-          onEnter: () => setActiveExpIndex(index),
-          onEnterBack: () => setActiveExpIndex(index),
-        }),
-      );
-
-      // Fallback card reveal only for browsers without CSS view() timeline support
-      const supportsCssViewTimeline =
-        typeof CSS !== "undefined" &&
-        CSS.supports(
-          "(animation-timeline: view()) and (animation-range: entry)",
-        );
-
-      if (!supportsCssViewTimeline && !prefersReducedMotion) {
-        cards.forEach((card) => {
-          gsap.fromTo(
-            card,
-            { opacity: 0.2, y: 40, scale: 0.96 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-                end: "top 58%",
-                scrub: 0.3,
-              },
-            },
-          );
-        });
-      }
-
-      return () => {
-        progressTrigger.kill();
-        cardTriggers.forEach((t) => t.kill());
-      };
-    },
-    { scope: experienceSectionRef },
-  );
-
-  // Unified auto-pull & lock for full-screen pages (AnimatedTestimonials, CircularCarousel, Contact Me) at 55% visibility
+  // Unified auto-pull & lock for full-screen pages (Expertise, AnimatedTestimonials, CircularCarousel, Contact Me) at 55% visibility
   useEffect(() => {
     const sections = [
+      expertiseRef.current,
       testimonialsRef.current,
       circularCarouselRef.current,
       contactRef.current,
@@ -667,7 +581,7 @@ function Main() {
       <section>
         {/* NAVBAR */}
         <nav
-          className={`fixed top-3 md:top-[30px] inset-x-0 z-[999] flex items-center justify-between px-4 py-3 text-lg md:px-7 md:py-6 md:text-2xl ${jersey10.className} bg-[rgba(255,255,255,0.2)] rounded-[24px] md:rounded-[40px] mx-3 md:mx-[50px] transition-transform duration-300 ease-in-out ${
+          className={`fixed top-3 md:top-[30px] inset-x-0 z-[999] flex items-center justify-between px-4 py-3 text-lg md:px-7 md:py-6 md:text-2xl ${jersey10.className} bg-[rgba(255,255,255,0.5)] rounded-[24px] md:rounded-[40px] mx-3 md:mx-[50px] transition-transform duration-300 ease-in-out ${
             showNavbar ? "translate-y-0" : "-translate-y-[200%]"
           }`}
         >
@@ -680,7 +594,7 @@ function Main() {
               className="mr-2 w-12 md:w-20 h-auto shrink-0"
             />
 
-            <p className="text-yellow-400 font-bold text-lg md:text-2xl mix-blend-mode: difference">
+            <p className="text-yellow-700 font-bold text-lg md:text-2xl mix-blend-mode: difference">
               Fedo<span className="text-yellow-500">Fauzan</span>
             </p>
           </div>
@@ -692,7 +606,7 @@ function Main() {
                 <a
                   href={`#${link.id}`}
                   onClick={(e) => handleNavScroll(e, link.id)}
-                  className="cursor-target text-yellow-400 hover:text-yellow-200"
+                  className="cursor-target text-yellow-500 hover:text-yellow-300"
                 >
                   {link.label}
                 </a>
@@ -848,11 +762,291 @@ function Main() {
         </div>
       </main>
 
-      {/* ACADEMIC HISTORY — SCROLL-BASED */}
+      {/* EXPERTISE SECTION */}
+      <div
+        ref={expertiseRef}
+        id="expertise"
+        className="relative flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full flex-col items-center justify-center gap-5 mt-[15%] overflow-hidden bg-rgba[255,255,255,0] px-6 py-8 md:flex-row md:gap-12 md:py-16"
+      >
+        {/* FLUXLINES BACKGROUND */}
+        <div className="pointer-events-none absolute inset-0 z-0 h-full w-full">
+          <FluxLines
+            colors={["#ffffff", "#160b26", "#a855f7"]}
+            speed={0.5}
+            scale={1.6}
+            turbulence={1}
+            fluidity={0.1}
+            glow={2}
+            flowDirection="down"
+            mouseInteraction={true}
+            clickSwirl={true}
+            transparent={true}
+            className="h-full w-full"
+          />
+        </div>
+
+        <div className="relative z-10 flex flex-row items-center justify-center gap-8">
+          <FlipCard
+            front={
+              <div className="flex h-full w-full flex-col justify-between p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  01 / EXPERTISE
+                </span>
+                <Image
+                  src="/webdev-logo.png"
+                  alt="Web development logo"
+                  width={isSmallScreen ? 210 : 320}
+                  height={isSmallScreen ? 260 : 420}
+                  className="rounded-lg object-cover"
+                />
+                <div>
+                  <h3
+                    className={`${kronaOne.className} text-2xl leading-snug text-white`}
+                  >
+                    Full-Stack Web
+                  </h3>
+                  <p className="mt-2 text-sm text-white/65">
+                    Click or drag to flip
+                  </p>
+                </div>
+              </div>
+            }
+            back={
+              <div className="flex h-full w-full flex-col justify-start p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  STACK &amp; FOCUS
+                </span>
+                <p
+                  className={`${kronaOne.className} text-sm leading-relaxed text-white/85`}
+                >
+                  Building interactive, responsive, and production-ready web
+                  applications with Next.js, React, TypeScript, Tailwind CSS,
+                  and modern motion design independently from UI/UX, Front-end,
+                  Back-end, to DataBase integration. All-in-one package.
+                </p>
+              </div>
+            }
+            axis="y"
+            flipOnClick={true}
+            draggable={true}
+            tilt={true}
+            tiltMax={12}
+            glare={true}
+            glareOpacity={0.22}
+            hoverScale={1.03}
+            width={isSmallScreen ? 210 : 320}
+            height={isSmallScreen ? 260 : 420}
+            radius={26}
+            background="#160b26"
+            color="#f5f5f5"
+            shadow={true}
+            ariaLabel="Full-Stack Web expertise card"
+            className="cursor-target"
+          />
+        </div>
+        <div className="relative z-10 flex flex-row items-center justify-center gap-8">
+          <FlipCard
+            front={
+              <div className="flex h-full w-full flex-col justify-between p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  02 / EXPERTISE
+                </span>
+                <Image
+                  src="/mobile-dev-logo.png"
+                  alt="Mobile development logo"
+                  width={isSmallScreen ? 210 : 320}
+                  height={isSmallScreen ? 260 : 420}
+                  className="rounded-lg object-cover"
+                />
+                <div>
+                  <h3
+                    className={`${kronaOne.className} text-2xl leading-snug text-white`}
+                  >
+                    Full-Stack Mobile
+                  </h3>
+                  <p className="mt-2 text-sm text-white/65">
+                    Click or drag to flip
+                  </p>
+                </div>
+              </div>
+            }
+            back={
+              <div className="flex h-full w-full flex-col justify-start p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  STACK &amp; FOCUS
+                </span>
+                <p
+                  className={`${kronaOne.className} text-sm leading-relaxed text-white/85`}
+                >
+                  Developing intuitive, modern, and production-ready Android
+                  applications using Kotlin and XML, covering the entire mobile
+                  development lifecycle independently, from UI/UX design and
+                  front-end development to back-end services, API integration,
+                  and database management.
+                </p>
+              </div>
+            }
+            axis="y"
+            flipOnClick={true}
+            draggable={true}
+            tilt={true}
+            tiltMax={12}
+            glare={true}
+            glareOpacity={0.22}
+            hoverScale={1.03}
+            width={isSmallScreen ? 210 : 320}
+            height={isSmallScreen ? 260 : 420}
+            radius={26}
+            background="#160b26"
+            color="#f5f5f5"
+            shadow={true}
+            ariaLabel="Mobile and AI expertise card"
+            className="cursor-target"
+          />
+        </div>
+
+        <div className="relative z-10 flex flex-row items-center justify-center gap-8">
+          <FlipCard
+            front={
+              <div className="flex h-full w-full flex-col justify-between p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  03 / EXPERTISE
+                </span>
+                <Image
+                  src="/data-eng-logo.png"
+                  alt="Data Engineering logo"
+                  width={isSmallScreen ? 210 : 320}
+                  height={isSmallScreen ? 260 : 420}
+                  className="rounded-lg object-cover"
+                />
+                <div>
+                  <h3
+                    className={`${kronaOne.className} text-2xl leading-snug text-white`}
+                  >
+                    Data Engineering
+                  </h3>
+                  <p className="mt-2 text-sm text-white/65">
+                    Click or drag to flip
+                  </p>
+                </div>
+              </div>
+            }
+            back={
+              <div className="flex h-full w-full flex-col justify-start p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  STACK &amp; FOCUS
+                </span>
+                <p
+                  className={`${kronaOne.className} text-sm leading-relaxed text-white/85`}
+                >
+                  Building and managing data pipelines and ETL workflows using
+                  Python, SQL, and cloud-based data platforms, focusing on data
+                  extraction, transformation, integration, and processing to
+                  ensure data quality, consistency, and accessibility for
+                  efficient analysis and data-driven applications.
+                </p>
+              </div>
+            }
+            axis="y"
+            flipOnClick={true}
+            draggable={true}
+            tilt={true}
+            tiltMax={12}
+            glare={true}
+            glareOpacity={0.22}
+            hoverScale={1.03}
+            width={isSmallScreen ? 210 : 320}
+            height={isSmallScreen ? 260 : 420}
+            radius={26}
+            background="#160b26"
+            color="#f5f5f5"
+            shadow={true}
+            ariaLabel="Mobile and AI expertise card"
+            className="cursor-target"
+          />
+        </div>
+
+        <div className="relative z-10 flex flex-row items-center justify-center gap-8">
+          <FlipCard
+            front={
+              <div className="flex h-full w-full flex-col justify-between p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  04 / EXPERTISE
+                </span>
+                <Image
+                  src="/ai-eng-logo.png"
+                  alt="AI Engineering logo"
+                  width={isSmallScreen ? 210 : 320}
+                  height={isSmallScreen ? 260 : 420}
+                  className="rounded-lg object-cover"
+                />
+                <div>
+                  <h3
+                    className={`${kronaOne.className} text-2xl leading-snug text-white`}
+                  >
+                    AI Engineering
+                  </h3>
+                  <p className="mt-2 text-sm text-white/65">
+                    Click or drag to flip
+                  </p>
+                </div>
+              </div>
+            }
+            back={
+              <div className="flex h-full w-full flex-col justify-start p-7">
+                <span
+                  className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+                >
+                  STACK &amp; FOCUS
+                </span>
+                <p
+                  className={`${kronaOne.className} text-sm leading-relaxed text-white/85`}
+                >
+                  Building, training, and integrating AI models into practical
+                  applications using Python, TensorFlow, and cloud-based machine
+                  learning platforms, with a focus on developing, testing, and
+                  deploying machine learning solutions to address real-world
+                  problems.
+                </p>
+              </div>
+            }
+            axis="y"
+            flipOnClick={true}
+            draggable={true}
+            tilt={true}
+            tiltMax={12}
+            glare={true}
+            glareOpacity={0.22}
+            hoverScale={1.03}
+            width={isSmallScreen ? 210 : 320}
+            height={isSmallScreen ? 260 : 420}
+            radius={26}
+            background="#160b26"
+            color="#f5f5f5"
+            shadow={true}
+            ariaLabel="Mobile and AI expertise card"
+            className="cursor-target"
+          />
+        </div>
+      </div>
+      {/* ACADEMIC HISTORY — SCROLL STACK */}
       <section
-        ref={experienceSectionRef}
         id="academic"
-        className={`relative w-full overflow-x-clip bg-[#0b0614] py-16 sm:py-24 md:py-36 ${outfit.className}`}
+        className={`relative w-full overflow-x-clip bg-[#0b0614] py-20 sm:py-28 md:py-36 ${outfit.className}`}
       >
         {/* Subtle architectural dot matrix */}
         <div
@@ -860,167 +1054,64 @@ function Main() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] opacity-60"
         />
 
-        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-10 px-4 sm:gap-14 sm:px-6 md:px-12 lg:flex-row lg:items-start lg:gap-14 lg:px-16">
-          {/* LEFT STICKY SCROLL HUD */}
-          <div className="w-full lg:sticky lg:top-32 lg:w-[38%]">
+        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 md:px-10">
+          <div className="mb-12 text-center md:mb-16">
+            <span
+              className={`${jersey10.className} text-2xl tracking-widest text-[#e3f465]`}
+            >
+              EDUCATION &amp; JOURNEY
+            </span>
             <h2
-              className={`${kronaOne.className} text-3xl leading-tight text-white md:text-5xl`}
+              className={`${kronaOne.className} mt-2 text-3xl leading-tight text-white md:text-5xl`}
             >
               Academic History
-              <span className="bg-gradient-to-r from-[#e3f465] via-yellow-300 to-[#8b5cf6] bg-clip-text text-transparent"></span>
             </h2>
+          </div>
 
-            {/* Scroll Telemetry & Quick Milestone Selector */}
-            <div className="mt-8 rounded-[28px] border border-white/10 bg-white/[0.03] p-6 backdrop-blur-md">
-              <div className="flex items-end justify-between">
-                <div
-                  aria-hidden="true"
-                  className={`${jersey10.className} flex items-baseline gap-2 leading-none`}
-                >
-                  <span className="text-6xl text-[#e3f465]">
-                    0{activeExpIndex + 1}
-                  </span>
-                  <span className="text-2xl text-white/35">
-                    / 0{EXPERIENCE_ITEMS.length}
-                  </span>
-                </div>
-              </div>
-
-              {/* Horizontal Scroll-Synced Bar */}
-              <div
-                aria-hidden="true"
-                className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+          <ScrollStack
+            useWindowScroll={true}
+            smoothScroll={false}
+            itemDistance={100}
+            itemStackDistance={28}
+            stackPosition="18%"
+            itemScale={0.04}
+            baseScale={0.85}
+            dimAmount={0.22}
+            holdDistance={160}
+          >
+            {EXPERIENCE_ITEMS.map((item, index) => (
+              <ScrollStackItem
+                key={`academic-stack-${index}`}
+                itemClassName="cursor-target relative overflow-hidden !h-auto min-h-[16rem] sm:min-h-[19rem] !rounded-[28px] border border-[#e3f465]/35 !bg-gradient-to-br from-[#26143d] via-[#160b26] to-[#0e0718] !p-7 sm:!p-10 md:!p-12 !text-white"
               >
-                <div
-                  ref={experienceHudBarRef}
-                  className="h-full w-full origin-left scale-x-0 rounded-full bg-yellow-400"
-                />
-              </div>
+                <span
+                  aria-hidden="true"
+                  className={`${jersey10.className} pointer-events-none absolute right-6 top-4 select-none text-7xl leading-none text-[#e3f465]/20 sm:text-8xl`}
+                >
+                  0{index + 1}
+                </span>
 
-              {/* Interactive Node Jump Pills */}
-              <div className="mt-6 grid grid-cols-4 gap-2.5">
-                {EXPERIENCE_ITEMS.map((_, idx) => {
-                  const isCurrent = idx === activeExpIndex;
-                  const isPassed = idx <= activeExpIndex;
-                  return (
-                    <button
-                      key={`exp-nav-${idx}`}
-                      type="button"
-                      aria-label={`Milestone ${idx + 1}`}
-                      onClick={() => {
-                        experienceCards.current[idx]?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "center",
-                        });
-                      }}
-                      className={`cursor-target flex items-center justify-center rounded-2xl border py-2.5 transition-colors duration-300 ${
-                        jersey10.className
-                      } text-2xl ${
-                        isCurrent
-                          ? "border-[#e3f465] bg-[#e3f465]/20 text-[#e3f465]"
-                          : isPassed
-                            ? "border-white/25 bg-white/[0.06] text-white/85 hover:border-[#e3f465]/60"
-                            : "border-white/10 bg-white/[0.02] text-white/35 hover:border-white/25 hover:text-white/70"
-                      }`}
-                    >
-                      0{idx + 1}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT SCROLL-DRIVEN SPINE & MILESTONE CARDS */}
-          <div ref={experienceTrackRef} className="relative w-full lg:w-[62%]">
-            {/* Vertical Base Spine */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-4 left-5 top-4 w-[3px] -translate-x-1/2 rounded-full bg-white/10 md:left-8"
-            >
-              {/* Scroll-Driven Active Spine Fill (compositor scaleY) */}
-              <div
-                ref={experienceSpineRef}
-                className="h-full w-full origin-top scale-y-0 rounded-full bg-yellow-400"
-              />
-            </div>
-
-            {/* Cards List */}
-            <ol className="relative flex flex-col gap-12 md:gap-16">
-              {EXPERIENCE_ITEMS.map((item, index) => {
-                const isActive = index === activeExpIndex;
-                const isReached = index <= activeExpIndex;
-                const staggerClass = index % 2 === 1 ? "md:ml-10" : "md:mr-6";
-
-                return (
-                  <li
-                    key={`exp-card-${index}`}
-                    ref={(el) => {
-                      experienceCards.current[index] = el;
-                    }}
-                    className="exp-scroll-card relative pl-11 sm:pl-14 md:pl-24"
+                <div className="relative z-10 flex h-full flex-col justify-between gap-6 pr-12">
+                  <span
+                    className={`${jersey10.className} w-fit text-2xl tracking-widest text-[#e3f465]`}
                   >
-                    {/* Timeline Spine Node Marker */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-5 top-10 z-10 -translate-x-1/2 -translate-y-1/2 md:left-8"
+                    0{index + 1} / 0{EXPERIENCE_ITEMS.length}
+                  </span>
+
+                  <div className="flex flex-col gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e3f465] sm:text-sm md:text-base">
+                      {item.institution}
+                    </p>
+                    <h3
+                      className={`${kronaOne.className} text-lg leading-snug text-white sm:text-2xl md:text-3xl`}
                     >
-                      <span
-                        className={`block h-3.5 w-3.5 rounded-full transition-all duration-300 ${
-                          isActive
-                            ? "scale-125 bg-yellow-400"
-                            : isReached
-                              ? "bg-yellow-400"
-                              : "bg-yellow-400/35"
-                        }`}
-                      />
-                    </div>
-
-                    {/* Horizontal Connector Beam from Spine to Card */}
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute left-5 top-10 h-[2px] w-6 -translate-y-1/2 transition-colors duration-300 sm:w-9 md:left-8 md:w-16 ${
-                        isReached ? "bg-yellow-400" : "bg-white/10"
-                      }`}
-                    />
-
-                    {/* Milestone Card */}
-                    <article
-                      className={`cursor-target group relative overflow-hidden rounded-[22px] border p-5 backdrop-blur-md transition-all duration-300 sm:rounded-[28px] sm:p-7 md:p-9 ${staggerClass} ${
-                        isActive
-                          ? "border-[#e3f465]/70 bg-gradient-to-br from-[#26143d]/90 via-[#160b26]/95 to-[#0e0718]/95"
-                          : "border-white/12 bg-white/[0.035] hover:border-[#e3f465]/40 hover:bg-white/[0.06]"
-                      }`}
-                    >
-                      {/* Giant Decorative Step Watermark */}
-                      <span
-                        aria-hidden="true"
-                        className={`${jersey10.className} pointer-events-none absolute right-5 top-3 select-none text-5xl leading-none transition-colors duration-300 sm:right-6 sm:text-7xl md:text-7xl ${
-                          isActive
-                            ? "text-[#e3f465]/20"
-                            : "text-white/[0.06] group-hover:text-white/10"
-                        }`}
-                      >
-                        0{index + 1}
-                      </span>
-
-                      <div className="relative z-10 flex flex-col gap-2.5 pr-8 sm:gap-3 sm:pr-12">
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e3f465] sm:text-sm md:text-base">
-                          {item.institution}
-                        </p>
-
-                        <h3
-                          className={`${kronaOne.className} text-base leading-snug text-white sm:text-lg md:text-2xl`}
-                        >
-                          {item.description}
-                        </h3>
-                      </div>
-                    </article>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+                      {item.description}
+                    </h3>
+                  </div>
+                </div>
+              </ScrollStackItem>
+            ))}
+          </ScrollStack>
         </div>
       </section>
 

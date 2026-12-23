@@ -204,12 +204,12 @@ const FluxLines = ({
   intro = true,
   lightMode = false,
   transparent = true,
-  backgroundColor,
+  backgroundColor = undefined,
   paused = false,
-  dpr,
-  mixBlendMode,
+  dpr = undefined,
+  mixBlendMode = undefined,
   className = '',
-  style,
+  style = undefined,
   ...rest
 }) => {
   const containerRef = useRef(null);
